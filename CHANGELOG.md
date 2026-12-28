@@ -9,6 +9,11 @@ the 0.x series.
 
 ## [Unreleased]
 
+### Fixed
+
+- Offline `receipt render` preserves explicit line breaks in table header
+  and body cells, including rows containing cells of different heights.
+
 ## [0.6.0] - 2026-08-03
 
 ### Added
