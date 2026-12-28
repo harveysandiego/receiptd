@@ -1,8 +1,6 @@
 package layout
 
 import (
-	"strings"
-
 	"github.com/harveysandiego/receiptd/internal/receipt"
 )
 
@@ -28,22 +26,19 @@ func (TableLine) Validate() error { return nil }
 // Blocks — the header row then each data row, in order.
 //
 // widthDots <= 0 (Build's "no printer configured" sentinel, see wrapText)
-// skips column derivation: each row's cells are joined with a single space,
-// unwrapped.
+// skips width-based wrapping and padding, but preserves explicit newline
+// characters within cells as separate lines, just as wrapText does.
 func tableLines(t receipt.Table, widthDots int, f Font) []string {
 	rows := make([][]string, 0, len(t.Rows)+1)
 	rows = append(rows, t.Headers)
 	rows = append(rows, t.Rows...)
 
+	var colWidths []int
 	if widthDots <= 0 {
-		lines := make([]string, len(rows))
-		for i, row := range rows {
-			lines[i] = strings.Join(row, " ")
-		}
-		return lines
+		colWidths = make([]int, len(t.Headers))
+	} else {
+		colWidths = tableColumnWidths(len(t.Headers), widthDots, f)
 	}
-
-	colWidths := tableColumnWidths(len(t.Headers), widthDots, f)
 	var lines []string
 	for _, row := range rows {
 		lines = append(lines, tableRowLines(row, colWidths, f)...)
