@@ -381,7 +381,9 @@ receipt version
 `preview`, `print`, `jobs`, and `version` read the same `config.yaml`
 `receiptd` loads (`--config`, default `/etc/receiptd/config.yaml`) to find
 the daemon and its Bearer token; `render` is fully offline and ignores
-`--config`. `version` still reports the CLI's own build when the daemon is
+`--config`. With no configured printer width, `render` preserves explicit
+line breaks in table cells without width-based wrapping or padding.
+`version` still reports the CLI's own build when the daemon is
 unreachable, so it's usable when filing a bug about a daemon that won't
 start. `receiptd --version` prints the daemon's build the same way, without
 loading a config file.
