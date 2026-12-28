@@ -101,3 +101,36 @@ func TestRender_MissingInputFile_FailsCleanly(t *testing.T) {
 		t.Errorf("os.Stat(%q) error = %v, want IsNotExist", out, err)
 	}
 }
+
+func TestRender_Table_PreservesExplicitNewlines(t *testing.T) {
+	// The offline command has no printer profile, but that must only
+	// disable width-based wrapping, not explicit cell line breaks.
+	table := writeInput(t, `{"version": 1, "elements": [{
+		"type": "table",
+		"headers": ["Item\nName", "Qty"],
+		"rows": [["Milk\n2L", "1\n2"], ["Bread", "3"]]
+	}]}`)
+	want := writeInput(t, `{"version": 1, "elements": [{
+		"type": "text", "content": "Item Qty\nName \nMilk 1\n2L 2\nBread 3"
+	}]}`)
+
+	out := filepath.Join(t.TempDir(), "table.png")
+	wantOut := filepath.Join(t.TempDir(), "text.png")
+	if err := execRender(t, "render", table, "--out", out); err != nil {
+		t.Fatalf("render table: %v", err)
+	}
+	if err := execRender(t, "render", want, "--out", wantOut); err != nil {
+		t.Fatalf("render equivalent text: %v", err)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantPNG, err := os.ReadFile(wantOut)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, wantPNG) {
+		t.Error("table PNG differs from equivalent five-line text PNG")
+	}
+}
